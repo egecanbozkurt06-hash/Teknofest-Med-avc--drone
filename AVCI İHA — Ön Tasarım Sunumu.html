@@ -1,0 +1,1082 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#070c13">
+<meta name="description" content="AVCI İHA — Teknofest hava savunma ve önleme dronu: ön tasarım, elektronik sistem, güç bütçesi ve prototip doğrulama raporunun animasyonlu sunumu.">
+<title>AVCI İHA — Ön Tasarım Sunumu</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#070c13;--panel:#0f1822;--panel2:#0b121a;--ink:#f2f5f4;--muted:#a4b1bb;--dim:#6b7884;
+  --lime:#d7fd69;--cyan:#7be3e5;--amber:#ffc66e;--red:#ff7b7b;
+  --line:#ffffff1c;--line2:#ffffff0f;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow:hidden;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--lime);outline-offset:4px}
+::selection{background:var(--lime);color:#0b1115}
+
+/* ---------- chrome ---------- */
+.top{position:fixed;z-index:6;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;padding:20px clamp(20px,5vw,72px);pointer-events:none}
+.brand{pointer-events:auto;font:700 12px var(--mono);letter-spacing:.18em;text-decoration:none}
+.brand span{color:var(--lime)}
+.top-right{font:10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:14px}
+.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 16px #d7fd6990;margin-right:8px;animation:blink 2s infinite}
+.progress{position:fixed;z-index:7;top:0;left:0;width:100%;height:2px;background:#ffffff10}
+.progress i{display:block;height:100%;width:6%;background:linear-gradient(90deg,var(--cyan),var(--lime));transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.side-nav{position:fixed;z-index:6;right:clamp(14px,3vw,44px);top:50%;transform:translateY(-50%);display:grid;gap:9px}
+.side-nav button{width:7px;height:7px;padding:0;border:1px solid #e6eee75c;border-radius:50%;background:transparent;cursor:pointer;transition:all .25s}
+.side-nav button:hover{border-color:var(--lime)}
+.side-nav button[aria-current=true]{height:24px;border-color:var(--lime);border-radius:8px;background:var(--lime)}
+.controls{position:fixed;z-index:6;left:clamp(20px,5vw,72px);right:clamp(20px,5vw,72px);bottom:22px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+.count{font:10px var(--mono);letter-spacing:.12em;color:#83909a}
+.count strong{color:var(--ink);font-weight:500}
+.buttons{display:flex;gap:8px;pointer-events:auto}
+.buttons button{width:40px;height:40px;border:1px solid #ffffff30;border-radius:50%;background:#0b121bd0;cursor:pointer;transition:all .2s;backdrop-filter:blur(6px)}
+.buttons button:hover{border-color:var(--lime);color:var(--lime);transform:translateY(-2px)}
+.buttons button:disabled{opacity:.3;cursor:default;transform:none;border-color:#ffffff30;color:inherit}
+.hint{position:fixed;z-index:5;bottom:33px;left:50%;transform:translateX(-50%);font:9px var(--mono);letter-spacing:.13em;text-transform:uppercase;color:#66737c;pointer-events:none;white-space:nowrap}
+
+/* ---------- deck / slide ---------- */
+.deck{position:relative;height:100svh;overflow-y:auto;overscroll-behavior-y:contain;scroll-snap-type:y mandatory;scrollbar-width:none;scroll-behavior:smooth}
+.deck::-webkit-scrollbar{display:none}
+.slide{position:relative;min-height:100svh;scroll-snap-align:start;scroll-snap-stop:always;display:flex;align-items:center;overflow:hidden;padding:88px clamp(24px,8vw,128px) 84px;border-bottom:1px solid #ffffff0a;isolation:isolate}
+.slide:before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(ellipse at 84% 40%,#13303b40,transparent 46%),radial-gradient(ellipse at 6% 100%,#2a3a1a30,transparent 40%);pointer-events:none}
+.slide:nth-child(even):before{background:radial-gradient(ellipse at 12% 30%,#13303b38,transparent 44%),radial-gradient(ellipse at 90% 96%,#2a3a1a2c,transparent 42%)}
+.slide:after{content:"";position:absolute;z-index:-1;inset:0;background-image:linear-gradient(#ffffff06 1px,transparent 1px),linear-gradient(90deg,#ffffff06 1px,transparent 1px);background-size:64px 64px;mask-image:radial-gradient(ellipse at 50% 50%,#000 10%,transparent 72%);-webkit-mask-image:radial-gradient(ellipse at 50% 50%,#000 10%,transparent 72%);pointer-events:none}
+.slide:not(.is-active) *{animation-play-state:paused!important}
+.wrap{width:min(1180px,100%);margin:auto}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,.85fr);align-items:center;gap:clamp(30px,6vw,96px)}
+.eyebrow{display:flex;align-items:center;gap:12px;font:10px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--lime)}
+.eyebrow:before{content:"";width:28px;height:1px;background:var(--lime)}
+h1,h2{margin:20px 0 16px;font-weight:580}
+h1{font-size:clamp(52px,9vw,124px);line-height:.94;letter-spacing:-.07em}
+h2{font-size:clamp(30px,4.4vw,58px);line-height:1.02;letter-spacing:-.055em;max-width:860px}
+h2 em,h1 em{font-style:normal;color:var(--lime)}
+.lede{font-size:clamp(15px,1.45vw,18px);line-height:1.65;color:#b6c2c9;max-width:660px;margin:0 0 14px}
+.lede b{color:var(--ink);font-weight:550}
+.meta{margin-top:20px;font:10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.action{display:inline-flex;align-items:center;gap:12px;border:1px solid #d7fd6960;border-radius:100px;background:#d7fd6912;padding:12px 18px;margin-top:22px;color:var(--lime);font:11px var(--mono);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;transition:background .2s,transform .2s}
+.action:hover{background:#d7fd6925;transform:translateY(-2px)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{border:1px solid var(--line);border-radius:100px;background:#ffffff08;padding:6px 12px;font:10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#cdd7db}
+.chip b{color:var(--lime);font-weight:600}
+.chip.c{border-color:#7be3e540;color:var(--cyan)}
+.chip.l{border-color:#d7fd6940;color:var(--lime)}
+.panel{border:1px solid var(--line);border-radius:18px;background:linear-gradient(150deg,#101b25e8,#0a1118e8);padding:20px}
+.panel h3{margin:0 0 12px;font:10px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:500;display:flex;justify-content:space-between;gap:10px}
+.panel h3 b{color:var(--amber);font-weight:500}
+.note{margin-top:16px;padding:13px 16px;border-left:2px solid var(--amber);background:#ffc66e0d;border-radius:0 10px 10px 0;font-size:13px;line-height:1.55;color:#d6cdb8;max-width:760px}
+.note.cy{border-left-color:var(--cyan);background:#7be3e50c;color:#c5dfe0}
+.note strong{color:var(--ink);font-weight:550}
+
+/* reveal */
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.75,.25,1);transition-delay:calc(var(--i,0)*.075s)}
+.slide.is-active .reveal{opacity:1;transform:none}
+.slide.is-active .eyebrow{animation:fadein .65s both}
+@keyframes fadein{from{opacity:0;letter-spacing:.4em}to{opacity:1;letter-spacing:.18em}}
+@keyframes blink{50%{opacity:.35}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes spinr{to{transform:rotate(-360deg)}}
+@keyframes flow{to{stroke-dashoffset:-28}}
+@keyframes ping{0%{transform:scale(.35);opacity:.55}100%{transform:scale(1.55);opacity:0}}
+@keyframes float{50%{transform:translateY(-8px)}}
+
+/* bars */
+.bar{height:8px;border-radius:8px;background:#ffffff0d;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:8px;background:linear-gradient(90deg,var(--cyan),var(--lime));transition:width 1.2s cubic-bezier(.2,.8,.2,1);transition-delay:calc(.25s + var(--i,0)*.08s)}
+.slide.is-active .bar i{width:var(--w)}
+.bar.amber i{background:linear-gradient(90deg,#ffc66e,#ff9f5c)}
+.bar.red i{background:linear-gradient(90deg,#ffc66e,var(--red))}
+
+/* ---------- slide 1 ---------- */
+.hero-art{position:relative;display:grid;place-items:center}
+.hero-drone{width:min(100%,520px);height:auto;animation:float 6s ease-in-out infinite;filter:drop-shadow(0 30px 40px #0008)}
+.ring{transform-origin:260px 260px;animation:ping 4.5s ease-out infinite}
+.ring:nth-child(2){animation-delay:1.5s}.ring:nth-child(3){animation-delay:3s}
+.prop{transform-box:fill-box;transform-origin:center;animation:spin .9s linear infinite}
+.prop.r{animation-name:spinr}
+.hud{position:absolute;font:9px var(--mono);letter-spacing:.12em;color:var(--lime);border:1px solid #d7fd6940;background:#0a1118cc;padding:5px 9px;border-radius:6px;white-space:nowrap}
+.hud i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--lime);margin-right:7px;animation:blink 1.2s infinite}
+.hud.a{top:8%;right:2%}.hud.b{bottom:12%;left:0;color:var(--cyan);border-color:#7be3e540}.hud.c{top:44%;right:-2%;color:var(--amber);border-color:#ffc66e40}
+
+/* ---------- slide 2 net ---------- */
+.mission-svg{width:100%;height:auto}
+.mini .sp{transform-box:fill-box;transform-origin:center;animation:spin .22s linear infinite}
+.net{animation:netfly 7s ease-in-out infinite}
+.tgt{transform-box:fill-box;transform-origin:center;animation:tgtfall 7s ease-in infinite}
+.netfade{animation:fadeout 7s infinite}
+@keyframes netfly{0%,10%{transform:translate(0,0) scale(.04);opacity:0}16%{opacity:1}50%{transform:translate(262px,0) scale(1);opacity:1}86%{transform:translate(262px,0) scale(1);opacity:1}96%,100%{transform:translate(262px,0) scale(1);opacity:0}}
+@keyframes tgtfall{0%,50%{transform:translate(0,0) rotate(0);opacity:1}86%{transform:translate(8px,46px) rotate(18deg);opacity:1}96%,100%{transform:translate(8px,60px) rotate(22deg);opacity:0}}
+@keyframes fadeout{0%{opacity:1}100%{opacity:1}}
+.cap{font:9px var(--mono);letter-spacing:.1em;fill:#8fa0aa;text-transform:uppercase}
+
+/* ---------- stat tiles ---------- */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:26px}
+.tile{border:1px solid var(--line);border-radius:16px;background:linear-gradient(150deg,#111c27,#0a1118);padding:20px 20px 18px;position:relative;overflow:hidden}
+.tile:before{content:"";position:absolute;left:0;top:0;width:100%;height:2px;background:linear-gradient(90deg,var(--cyan),var(--lime));transform:scaleX(0);transform-origin:left;transition:transform 1s .3s}
+.slide.is-active .tile:before{transform:none}
+.tile .k{font:9px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.tile .v{margin:8px 0 4px;font-size:clamp(30px,3.6vw,46px);font-weight:560;letter-spacing:-.04em;line-height:1}
+.tile .v small{font-size:.38em;color:var(--lime);letter-spacing:0;font-weight:500;margin-left:6px;font-family:var(--mono)}
+.tile .d{font-size:12px;color:var(--muted)}
+
+/* ---------- stack list ---------- */
+.zstack{display:grid;gap:7px}
+.zrow{display:grid;grid-template-columns:62px 1fr;gap:12px;align-items:center;border:1px solid var(--line2);border-left:3px solid var(--cyan);background:linear-gradient(90deg,#7be3e510,transparent);padding:11px 14px;border-radius:4px 10px 10px 4px;font-size:13px;color:#d3dbde}
+.zrow code{font:11px var(--mono);color:var(--lime)}
+.zrow.l{border-left-color:var(--lime)}
+.zrow.zero{background:linear-gradient(90deg,#d7fd691c,transparent);border-left-color:var(--lime)}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
+.card{border:1px solid var(--line);border-radius:16px;background:#ffffff06;padding:18px}
+.card h4{margin:0 0 8px;font-size:15px;font-weight:560;color:var(--ink)}
+.card h4 span{font:10px var(--mono);letter-spacing:.14em;color:var(--lime);margin-right:10px}
+.card ul{margin:0;padding:0;list-style:none;display:grid;gap:7px}
+.card li{position:relative;padding-left:16px;font-size:13px;line-height:1.5;color:#b9c5cb}
+.card li:before{content:"";position:absolute;left:0;top:.62em;width:6px;height:1px;background:var(--lime)}
+.card li b{color:var(--ink);font-weight:550}
+
+/* ---------- avionics ---------- */
+.avio{display:block;width:auto;height:min(58vh,460px);max-width:100%;margin:0 auto}
+.avio .n rect{fill:#0e1923;stroke:#7be3e540;stroke-width:1}
+.avio .n.hot rect{stroke:#d7fd6990;fill:#121f20}
+.avio .n text{font-family:var(--mono)}
+.avio .t1{font-size:12px;fill:#eaf0f1;font-weight:600}
+.avio .t2{font-size:9px;fill:#8ea0aa;letter-spacing:.06em}
+.avio .e{fill:none;stroke:var(--cyan);stroke-width:1.4;stroke-dasharray:6 8;animation:flow 1s linear infinite;opacity:.85}
+.avio .e.l{stroke:var(--lime)}
+.avio .e.a{stroke:var(--amber)}
+.avio .lbl{font:8.5px var(--mono);fill:#7f909a;letter-spacing:.08em}
+
+/* ---------- comms ---------- */
+.lad{display:grid;gap:14px}
+.lad .row{display:grid;grid-template-columns:minmax(120px,170px) 1fr 100px;gap:14px;align-items:center;font-size:13px}
+.lad .row small{display:block;font:9px var(--mono);letter-spacing:.1em;color:var(--dim);text-transform:uppercase}
+.lad .row .val{font:11px var(--mono);color:var(--lime);text-align:right}
+.table{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px}
+.table th{font:9px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);text-align:left;padding:0 12px 10px;font-weight:500}
+.table td{padding:11px 12px;border-top:1px solid var(--line2);color:#c8d2d7;vertical-align:top}
+.table td:first-child{color:var(--ink);font-weight:550}
+.table td.m{color:var(--muted)}
+
+/* ---------- power ---------- */
+.pw{display:grid;gap:15px}
+.pw .row{display:grid;grid-template-columns:150px 1fr 96px;gap:14px;align-items:center;font-size:13px;color:#cdd7db}
+.pw .row small{display:block;font:9px var(--mono);letter-spacing:.08em;color:var(--dim)}
+.pw .row .val{font:12px var(--mono);color:var(--lime);text-align:right}
+.mini-pw{display:grid;gap:9px}
+.mini-pw .row{grid-template-columns:150px 1fr 56px;gap:10px;font-size:12px}
+
+/* ---------- battery ---------- */
+.eq{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:22px}
+.eqc{border:1px solid var(--line);border-radius:14px;padding:16px;background:#ffffff06;position:relative}
+.eqc:after{content:"→";position:absolute;right:-13px;top:50%;transform:translateY(-50%);color:var(--lime);font:14px var(--mono);z-index:2}
+.eqc:last-child:after{display:none}
+.eqc .k{font:9px var(--mono);letter-spacing:.12em;color:var(--dim);text-transform:uppercase;margin-bottom:8px}
+.eqc .v{font-size:clamp(22px,2.6vw,32px);font-weight:560;letter-spacing:-.03em}
+.eqc .v small{font:11px var(--mono);color:var(--lime);margin-left:4px}
+.eqc .f{margin-top:6px;font:10.5px var(--mono);color:var(--muted)}
+.vs{display:grid;gap:12px}
+.vs .row{display:grid;grid-template-columns:110px 1fr 70px;gap:12px;align-items:center;font-size:12.5px}
+.vs .row .val{font:12px var(--mono);color:var(--lime);text-align:right}
+
+/* ---------- rails ---------- */
+.rail-wrap{position:relative;margin-top:26px}
+.batt{margin:0 auto;width:min(100%,360px);text-align:center;border:1px solid #d7fd6960;border-radius:16px;padding:14px 18px;background:#d7fd690d}
+.batt b{display:block;font-size:15px;font-weight:560}
+.batt span{font:10px var(--mono);letter-spacing:.1em;color:var(--lime)}
+.stem{width:2px;height:30px;margin:0 auto;background:repeating-linear-gradient(180deg,var(--lime) 0 6px,transparent 6px 14px);background-size:2px 14px;animation:stemflow .7s linear infinite}
+@keyframes stemflow{to{background-position:0 14px}}
+.rails{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;position:relative}
+.rails:before{content:"";position:absolute;top:-30px;left:16.6%;right:16.6%;height:1px;background:var(--line)}
+.rail{border:1px solid var(--line);border-top:2px solid var(--c,var(--cyan));border-radius:0 0 16px 16px;background:#ffffff06;padding:18px;position:relative;margin-top:0}
+.rail:before{content:"";position:absolute;top:-30px;left:50%;width:1px;height:30px;background:var(--line)}
+.rail .v{font:11px var(--mono);color:var(--c,var(--cyan));letter-spacing:.1em}
+.rail h4{margin:6px 0 10px;font-size:16px;font-weight:560}
+.rail ul{margin:0;padding:0;list-style:none;display:grid;gap:5px;font-size:12.5px;color:#b6c2c9}
+.rail li:before{content:"▸ ";color:var(--c,var(--cyan))}
+
+/* ---------- loop ---------- */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:26px;position:relative}
+.step{border:1px solid var(--line);border-radius:16px;background:#ffffff05;padding:18px;transition:border-color .4s,background .4s,transform .4s}
+.step .n{font:11px var(--mono);color:var(--dim);letter-spacing:.14em;transition:color .4s}
+.step h4{margin:10px 0 8px;font-size:16px;font-weight:560}
+.step p{margin:0;font-size:12.5px;line-height:1.55;color:#aebbc2}
+.step.on{border-color:#d7fd69a0;background:#d7fd690d;transform:translateY(-5px)}
+.step.on .n{color:var(--lime)}
+.gauge{margin-top:22px;border:1px solid var(--line);border-radius:16px;padding:18px 20px;background:#ffffff05}
+.gauge .hd{display:flex;justify-content:space-between;font:10px var(--mono);letter-spacing:.12em;color:var(--muted);text-transform:uppercase;margin-bottom:16px;gap:10px}
+.gauge .hd b{color:var(--lime);font-weight:500}
+.track{position:relative;height:30px}
+.track .zone{position:absolute;left:20%;width:20%;top:0;bottom:0;border:1px dashed #d7fd6990;background:#d7fd6914;border-radius:6px}
+.track .zone span{position:absolute;top:-17px;left:0;right:0;text-align:center;font:9px var(--mono);color:var(--lime);letter-spacing:.1em}
+.track .line{position:absolute;left:0;right:0;top:14px;height:1px;background:var(--line)}
+.track .tick{position:absolute;top:10px;width:1px;height:9px;background:#ffffff40}
+.track .tick em{position:absolute;top:12px;left:-12px;width:24px;text-align:center;font:9px var(--mono);color:var(--dim);font-style:normal}
+.marker{position:absolute;top:5px;left:0;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--cyan);box-shadow:0 0 18px var(--cyan)}
+.slide.is-active .marker{animation:approach 6s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes approach{0%{left:0%;background:var(--cyan)}60%,100%{left:30%;background:var(--lime);box-shadow:0 0 24px var(--lime)}}
+.trig{position:absolute;right:0;top:-3px;font:9px var(--mono);letter-spacing:.1em;color:var(--amber);opacity:0}
+.slide.is-active .trig{animation:trig 6s infinite}
+@keyframes trig{0%,58%{opacity:0}62%,88%{opacity:1}100%{opacity:0}}
+
+/* ---------- CG ---------- */
+.cg-svg{width:100%;height:auto}
+.cg-svg text{font-family:var(--mono)}
+.cg-svg .lb{font-size:9.5px;fill:#9fb0ba;letter-spacing:.05em}
+.cg-svg .part{fill:#7be3e51c;stroke:#7be3e5aa;stroke-width:1}
+.cg-svg .part.l{fill:#d7fd691c;stroke:#d7fd69b0}
+.cg-svg .part.a{fill:#ffc66e1c;stroke:#ffc66ec0}
+.cgm{transform-origin:330px 180px}
+.cgm .p{transform-origin:330px 180px;animation:ping 2.2s ease-out infinite}
+.massrow{display:grid;grid-template-columns:1fr 70px;gap:4px 12px;font-size:12px;color:#c5d0d5}
+.massrow .val{font:11px var(--mono);color:var(--lime);text-align:right}
+.massrow .bar{grid-column:1/3;height:5px;margin-bottom:6px}
+
+/* ---------- BOM ---------- */
+.bom{display:grid;grid-template-columns:1fr 1fr;gap:6px 34px;margin-top:18px}
+.bi{display:grid;grid-template-columns:24px 1fr auto;gap:2px 10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line2)}
+.bi .no{font:10px var(--mono);color:var(--dim);grid-row:span 2}
+.bi .nm{font-size:12.5px;color:#dbe3e5;line-height:1.3}
+.bi .nm a{text-decoration:none;border-bottom:1px dotted #ffffff40}
+.bi .nm a:hover{color:var(--lime);border-color:var(--lime)}
+.bi .nm small{display:block;font-size:10.5px;color:var(--dim)}
+.bi .pr{font:11.5px var(--mono);color:var(--ink);text-align:right}
+.bi .pr small{display:block;color:var(--dim);font-size:9px}
+.bi .bar{grid-column:2/4;height:4px}
+.total{margin-top:16px;display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap;border:1px solid #d7fd6955;background:#d7fd690d;border-radius:14px;padding:14px 20px}
+.total .k{font:10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.total .v{font-size:clamp(26px,3.4vw,40px);font-weight:560;letter-spacing:-.04em;color:var(--lime)}
+
+/* ---------- failsafe ---------- */
+.fs{display:grid;gap:10px;margin-top:22px}
+.fsr{display:grid;grid-template-columns:1.05fr 1fr 1.7fr;gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#ffffff05}
+.fsr>div{padding:14px 18px;font-size:12.5px;line-height:1.5;color:#b6c2c9;position:relative}
+.fsr>div+div{border-left:1px solid var(--line2)}
+.fsr .s{color:var(--ink);font-weight:560;font-size:13.5px}
+.fsr .s i{display:block;font:9px var(--mono);letter-spacing:.12em;font-style:normal;color:var(--amber);margin-bottom:4px}
+.fsr .k{font:9px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);display:block;margin-bottom:4px}
+.fsr .r{background:linear-gradient(90deg,#d7fd690a,transparent)}
+.fsr .r .k{color:var(--lime)}
+
+/* ---------- risks ---------- */
+.risks{display:grid;gap:10px;margin-top:22px}
+.rk{display:grid;grid-template-columns:1.05fr 110px 110px 2fr;gap:16px;align-items:center;border:1px solid var(--line);border-radius:14px;background:#ffffff05;padding:14px 18px;font-size:12.5px;color:#b6c2c9;line-height:1.5}
+.rk .t{color:var(--ink);font-weight:560;font-size:13.5px}
+.lv{font:9px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.lv b{display:flex;gap:4px;margin-top:6px}
+.lv b i{width:100%;max-width:26px;height:6px;border-radius:3px;background:#ffffff14}
+.lv.l1 b i:nth-child(-n+1),.lv.l2 b i:nth-child(-n+2),.lv.l3 b i:nth-child(-n+3){background:var(--c)}
+.lv.low{--c:var(--cyan)}.lv.mid{--c:var(--amber)}.lv.high{--c:#ff9a6a}.lv.crit{--c:var(--red)}
+.lv span{color:#cfd9dd}
+
+/* ---------- roadmap ---------- */
+.road{display:grid;gap:8px;margin-top:20px}
+.rd{display:grid;grid-template-columns:150px 1fr 26px 1fr;gap:14px;align-items:center;padding:10px 16px;border:1px solid var(--line2);border-radius:12px;background:#ffffff05;font-size:12.5px;color:#c4cfd4}
+.rd .k{font:9.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.rd .ar{color:var(--lime);font:14px var(--mono);text-align:center}
+.rd .t{color:var(--lime)}
+.hd2{display:grid;grid-template-columns:150px 1fr 26px 1fr;gap:14px;padding:0 16px;font:9px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-top:20px}
+.orbit{position:absolute;width:520px;aspect-ratio:1;border:1px solid #7be3e51c;border-radius:50%;right:-120px;bottom:-200px;animation:spin 60s linear infinite;z-index:-1}
+.orbit:before{content:"";position:absolute;inset:14%;border:1px dashed #d7fd6930;border-radius:50%}
+.orbit b{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--lime);top:12%;left:49%;box-shadow:0 0 22px var(--lime)}
+
+/* ---------- responsive ---------- */
+@media(max-width:900px){
+  .split{grid-template-columns:1fr}
+  .tiles{grid-template-columns:1fr 1fr}
+  .eq{grid-template-columns:1fr 1fr}.eqc:after{display:none}
+  .steps{grid-template-columns:1fr 1fr}
+  .bom{grid-template-columns:1fr}
+  .rails{grid-template-columns:1fr}.rails:before,.rail:before,.stem{display:none}.rail{border-top:2px solid var(--c);border-radius:16px;margin-bottom:0}
+  .cols2{grid-template-columns:1fr}
+}
+@media(max-width:780px){
+  html,body{overflow:auto}
+  .deck{scroll-snap-type:y proximity}
+  .slide{scroll-snap-stop:normal;align-items:flex-start;padding:84px 22px 88px}
+  .top-right span:last-child{display:none}
+  .side-nav{display:none}.hint{display:none}
+  .fsr{grid-template-columns:1fr}.fsr>div+div{border-left:0;border-top:1px solid var(--line2)}
+  .rk{grid-template-columns:1fr 1fr}.rk .t,.rk .d{grid-column:1/3}
+  .rd,.hd2{grid-template-columns:1fr}.rd .ar{display:none}.hd2{display:none}
+  .pw .row,.mini-pw .row{grid-template-columns:110px 1fr 70px}
+  .lad .row{grid-template-columns:1fr 70px}.lad .row .bar{grid-column:1/3}
+  .hud{display:none}
+  .scrollx{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .avio{width:760px;max-width:none;height:auto;margin:0}
+  .controls{left:0;right:0;bottom:0;padding:26px 20px 14px;background:linear-gradient(180deg,transparent,#070c13 55%)}
+  .table{font-size:11.5px}
+}
+@media(max-height:760px) and (min-width:901px){
+  .slide{padding-top:72px;padding-bottom:66px}
+  h2{font-size:clamp(28px,3.8vw,46px)}
+  .tiles{margin-top:16px}.eq,.steps,.gauge,.rail-wrap,.fs,.risks{margin-top:14px}
+  .fsr>div{padding:10px 16px}.rk{padding:10px 16px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<div class="progress" aria-hidden="true"><i id="progress"></i></div>
+<header class="top">
+  <a class="brand" href="#s1">AVCI <span>İHA</span></a>
+  <div class="top-right"><span><i class="live-dot"></i>TEKNOFEST / ÖN TASARIM RAPORU</span><span id="topTitle"></span></div>
+</header>
+<nav class="side-nav" aria-label="Sunum sayfaları" id="dots"></nav>
+
+<main class="deck" id="deck">
+
+<!-- 01 · KAPAK -->
+<section class="slide is-active" id="s1" data-title="Kapak">
+  <div class="wrap split">
+    <div>
+      <div class="eyebrow reveal" style="--i:0">TEKNOFEST · ÖN TASARIM RAPORU (ÖTR)</div>
+      <h1 class="reveal" style="--i:1">AVCI İHA<em>.</em></h1>
+      <p class="lede reveal" style="--i:2;font-size:clamp(19px,2.2vw,26px);color:#dfe7e9;margin-bottom:10px">Hava Savunma ve Önleme Dronu</p>
+      <p class="lede reveal" style="--i:3">Ön tasarım, elektronik sistem, güç bütçesi ve prototip doğrulama özeti — tespit et, kilitlen, ağ ile etkisiz hale getir.</p>
+      <div class="chips reveal" style="--i:4"><span class="chip c">7″ karbon şasi</span><span class="chip">6S · 5200 mAh</span><span class="chip l">AUW 1.665 g</span><span class="chip">Raspberry Pi 5</span></div>
+      <a class="action reveal" style="--i:5" href="#s2">Sunuma başla <span>↓</span></a>
+    </div>
+    <div class="hero-art reveal" style="--i:2">
+      <svg class="hero-drone" viewBox="0 0 520 520" role="img" aria-label="AVCI İHA üstten görünüm animasyonu">
+        <defs>
+          <linearGradient id="canopy" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1c3340"/><stop offset="1" stop-color="#0c1620"/></linearGradient>
+          <radialGradient id="disc"><stop offset="0" stop-color="#7be3e500"/><stop offset="1" stop-color="#7be3e51a"/></radialGradient>
+        </defs>
+        <g class="rings" fill="none" stroke="#d7fd69" stroke-width="1.2">
+          <circle class="ring" cx="260" cy="260" r="200"/><circle class="ring" cx="260" cy="260" r="200"/><circle class="ring" cx="260" cy="260" r="200"/>
+        </g>
+        <!-- arms -->
+        <g stroke="#2a3d4b" stroke-width="11" stroke-linecap="round">
+          <line x1="260" y1="260" x2="149" y2="132"/><line x1="260" y1="260" x2="371" y2="132"/>
+          <line x1="260" y1="260" x2="149" y2="388"/><line x1="260" y1="260" x2="371" y2="388"/>
+        </g>
+        <g stroke="#7be3e555" stroke-width="1.2" stroke-linecap="round">
+          <line x1="260" y1="260" x2="149" y2="132"/><line x1="260" y1="260" x2="371" y2="132"/>
+          <line x1="260" y1="260" x2="149" y2="388"/><line x1="260" y1="260" x2="371" y2="388"/>
+        </g>
+        <!-- props -->
+        <g id="props">
+          <g transform="translate(149,132)"><circle r="102" fill="url(#disc)" stroke="#7be3e528" stroke-dasharray="3 5"/><g class="prop"><ellipse rx="98" ry="9" fill="#7be3e533"/><ellipse rx="98" ry="9" fill="#7be3e533" transform="rotate(60)"/><ellipse rx="98" ry="9" fill="#7be3e533" transform="rotate(120)"/></g></g>
+          <g transform="translate(371,132)"><circle r="102" fill="url(#disc)" stroke="#7be3e528" stroke-dasharray="3 5"/><g class="prop r"><ellipse rx="98" ry="9" fill="#7be3e533"/><ellipse rx="98" ry="9" fill="#7be3e533" transform="rotate(60)"/><ellipse rx="98" ry="9" fill="#7be3e533" transform="rotate(120)"/></g></g>
+          <g transform="translate(149,388)"><circle r="102" fill="url(#disc)" stroke="#7be3e528" stroke-dasharray="3 5"/><g class="prop r"><ellipse rx="98" ry="9" fill="#7be3e533"/><ellipse rx="98" ry="9" fill="#7be3e533" transform="rotate(60)"/><ellipse rx="98" ry="9" fill="#7be3e533" transform="rotate(120)"/></g></g>
+          <g transform="translate(371,388)"><circle r="102" fill="url(#disc)" stroke="#7be3e528" stroke-dasharray="3 5"/><g class="prop"><ellipse rx="98" ry="9" fill="#7be3e533"/><ellipse rx="98" ry="9" fill="#7be3e533" transform="rotate(60)"/><ellipse rx="98" ry="9" fill="#7be3e533" transform="rotate(120)"/></g></g>
+        </g>
+        <!-- net pod -->
+        <rect x="246" y="96" width="28" height="86" rx="10" fill="#1a2a1a" stroke="#d7fd69" stroke-opacity=".7"/>
+        <ellipse cx="260" cy="100" rx="9" ry="4" fill="#d7fd6955"/>
+        <!-- battery under -->
+        <rect x="236" y="205" width="48" height="130" rx="6" fill="#0a1218" stroke="#ffffff22"/>
+        <!-- canopy -->
+        <polygon points="260,150 294,196 296,336 260,362 224,336 226,196" fill="url(#canopy)" stroke="#7be3e5" stroke-opacity=".7" stroke-width="1.4"/>
+        <polyline points="260,150 260,362" stroke="#7be3e533" fill="none"/>
+        <polyline points="226,196 294,196" stroke="#7be3e533" fill="none"/>
+        <!-- Pi 5 -->
+        <rect x="238" y="236" width="44" height="72" rx="4" fill="#12202a" stroke="#d7fd6980"/>
+        <rect x="246" y="246" width="28" height="28" rx="3" fill="#d7fd6926" stroke="#d7fd6990"/>
+        <!-- radome / camera / tof -->
+        <polygon points="246,166 274,166 268,146 252,146" fill="#7be3e533" stroke="#7be3e5"/>
+        <circle cx="260" cy="162" r="6" fill="#06101a" stroke="#d7fd69"/><circle cx="260" cy="162" r="2.2" fill="#d7fd69"/>
+        <rect x="256" y="152" width="8" height="4" rx="1" fill="#ff7b7b"/>
+        <!-- antenna -->
+        <line x1="260" y1="352" x2="260" y2="396" stroke="#ffc66e" stroke-width="2"/><circle cx="260" cy="398" r="4" fill="#ffc66e"/>
+        <!-- motors -->
+        <g fill="#0b141c" stroke="#d7fd69" stroke-width="1.4"><circle cx="149" cy="132" r="14"/><circle cx="371" cy="132" r="14"/><circle cx="149" cy="388" r="14"/><circle cx="371" cy="388" r="14"/></g>
+        <g fill="#d7fd69"><circle cx="149" cy="132" r="3"/><circle cx="371" cy="132" r="3"/><circle cx="149" cy="388" r="3"/><circle cx="371" cy="388" r="3"/></g>
+      </svg>
+      <span class="hud a"><i></i>HEDEF KİLİDİ</span>
+      <span class="hud b">NACA SOĞUTMA · AKTİF</span>
+      <span class="hud c">ÖNLEME KOVANI HAZIR</span>
+    </div>
+  </div>
+</section>
+
+<!-- 02 · AMAÇ -->
+<section class="slide" id="s2" data-title="Görev">
+  <div class="wrap split">
+    <div>
+      <div class="eyebrow reveal" style="--i:0">01 / PROJENİN AMACI</div>
+      <h2 class="reveal" style="--i:1">Tehdidi tespit et, ağla yakala, <em>güvenli irtifada</em> etkisiz kıl.</h2>
+      <p class="lede reveal" style="--i:2"><b>AVCI İHA;</b> kritik tesisleri, sınır hatlarını ve sivil hava sahasını yetkisiz mikro ve mini İHA tehditlerine karşı korumak için geliştirilen yarı otonom / otonom bir avcı-önleme hava aracıdır.</p>
+      <p class="lede reveal" style="--i:3">Hedefe hızla yaklaşır, yay tahrikli kovandan <b>Kevlar ağ</b> fırlatır ve hedef pervanelerini mekanik olarak kilitler. Yer kontrol istasyonundan yönetilebilir; tespit, takip ve önleme manevralarını görev bilgisayarındaki yapay zekâ algoritmalarıyla kendisi yürütür.</p>
+      <div class="chips reveal" style="--i:4"><span class="chip c">Kritik tesisler</span><span class="chip c">Sınır hatları</span><span class="chip c">Sivil hava sahası</span></div>
+    </div>
+    <div class="reveal" style="--i:2">
+      <svg class="mission-svg" viewBox="0 0 560 300" role="img" aria-label="Ağ fırlatma animasyonu">
+        <defs>
+          <pattern id="meshp" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="#d7fd69" stroke-width=".9"/></pattern>
+        </defs>
+        <rect x="1" y="1" width="558" height="298" rx="18" fill="#0a1118" stroke="#ffffff18"/>
+        <g stroke="#ffffff0c"><line x1="0" y1="150" x2="560" y2="150" stroke-dasharray="3 7"/></g>
+        <!-- interceptor -->
+        <g transform="translate(110,150)" class="mini" data-mini="lime"></g>
+        <rect x="132" y="146" width="22" height="8" rx="3" fill="#d7fd6955" stroke="#d7fd69"/>
+        <!-- net -->
+        <g transform="translate(150,150)"><g class="net">
+          <rect x="-44" y="-44" width="88" height="88" fill="url(#meshp)" stroke="#d7fd69" stroke-width="1.4" fill-opacity=".9"/>
+          <g fill="#d7fd69"><circle cx="-44" cy="-44" r="3.4"/><circle cx="44" cy="-44" r="3.4"/><circle cx="-44" cy="44" r="3.4"/><circle cx="44" cy="44" r="3.4"/></g>
+        </g></g>
+        <!-- target -->
+        <g transform="translate(450,150)"><g class="tgt"><g class="mini" data-mini="red"></g></g></g>
+        <text class="cap" x="40" y="262">AVCI İHA</text>
+        <text class="cap" x="408" y="262" fill="#ff9a9a">YETKİSİZ HEDEF</text>
+        <text class="cap" x="238" y="30" fill="#d7fd69">2,5 × 2,5 m KEVLAR AĞ</text>
+        <g stroke="#ffffff22" fill="none"><path d="M180 270H420"/><path d="M180 266v8M420 266v8"/></g>
+        <text class="cap" x="255" y="288">3 – 4 m ÖNLEME PENCERESİ</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 03 · PERFORMANS -->
+<section class="slide" id="s3" data-title="Performans">
+  <div class="wrap">
+    <div class="eyebrow reveal" style="--i:0">02 / GENEL TASARIM VE PERFORMANS</div>
+    <h2 class="reveal" style="--i:1">1.665 gram. <em>6,34</em> kat itki.</h2>
+    <p class="lede reveal" style="--i:2">Saha prototipi için kesinleşen değerler — 6S batarya ve faydalı yük dahil.</p>
+    <div class="tiles">
+      <div class="tile reveal" style="--i:3"><div class="k">Kalkış ağırlığı (AUW)</div><div class="v"><span class="cnt" data-to="1665">0</span><small>g</small></div><div class="d">6S batarya ve faydalı yük dahil</div></div>
+      <div class="tile reveal" style="--i:4"><div class="k">Toplam maksimum itki</div><div class="v"><span class="cnt" data-to="10560">0</span><small>gf</small></div><div class="d">4 × Emax ECO II 2807 1300KV + HQProp 7040</div></div>
+      <div class="tile reveal" style="--i:5"><div class="k">İtki / ağırlık oranı</div><div class="v"><span class="cnt" data-to="6.34" data-dec="2">0</span><small>: 1</small></div><div class="d">Nihai hedef: T/W &gt; 3,75 : 1</div></div>
+      <div class="tile reveal" style="--i:6"><div class="k">Maksimum yatay hız</div><div class="v"><span class="cnt" data-to="115" data-suf="+">0</span><small>km/s</small></div><div class="d">Dalış hızı 140+ km/s</div></div>
+      <div class="tile reveal" style="--i:7"><div class="k">Aktif önleme görevi</div><div class="v"><span class="cnt" data-to="14" data-pre="~">0</span><small>dk</small></div><div class="d">Hover'da ~21 dakika</div></div>
+      <div class="tile reveal" style="--i:8"><div class="k">Önleme ağı</div><div class="v">2,5 × 2,5<small>m</small></div><div class="d">Yay + servo tahrikli Kevlar ağ podu</div></div>
+    </div>
+    <p class="meta reveal" style="--i:9">GÖVDE: 295 mm ÇAPRAZ MOTOR EKSENİ · ŞASİ 193 × 223 mm · PERVANE DAHİL 371 × 401 × 98 mm</p>
+  </div>
+</section>
+
+<!-- 04 · GÖVDE -->
+<section class="slide" id="s4" data-title="Gövde">
+  <div class="wrap split">
+    <div>
+      <div class="eyebrow reveal" style="--i:0">03 / GÖVDE VE AERODİNAMİK KABUK</div>
+      <h2 class="reveal" style="--i:1">İki katman: <em>iskelet</em> taşır, kabuk korur.</h2>
+      <div class="cols2">
+        <div class="card reveal" style="--i:2"><h4><span>A</span>İç taşıyıcı iskelet</h4><ul>
+          <li><b>HSKRC Mark4 7″</b> · 295 mm dingil mesafesi</li>
+          <li>5 mm 3K Toray karbon kollar, 2,5 mm çift merkez plaka</li>
+          <li>22 mm ara yükselticilerle korumalı iç hazne</li>
+          <li>Dalış sırasındaki yüksek açısal ivmelere karşı rijitlik</li></ul></div>
+        <div class="card reveal" style="--i:3"><h4><span>B</span>Dış stealth kabuk</h4><ul>
+          <li>Fasetli monokok <b>PETG</b> üst kaporta, düşük Cd</li>
+          <li>Burunda dielektrik <b>radom</b> + optik / lazer açıklığı</li>
+          <li>Pi 5 soğutması için çift taraflı <b>NACA girişleri</b></li>
+          <li>Laminer akışı destekleyen kol kaplamaları</li></ul></div>
+      </div>
+    </div>
+    <div class="reveal" style="--i:2">
+      <div class="panel"><h3><span>Dikey istif · Z ekseni</span><b>mm</b></h3>
+        <div class="zstack">
+          <div class="zrow reveal" style="--i:3"><code>+46</code><span>PETG canopy · radom · NACA menfezler</span></div>
+          <div class="zrow reveal" style="--i:4"><code>+35,5</code><span>Raspberry Pi 5 + aktif soğutucu</span></div>
+          <div class="zrow l reveal" style="--i:5"><code>+26</code><span>Pervane süpürme düzlemi</span></div>
+          <div class="zrow reveal" style="--i:6"><code>+20,75</code><span>Üst merkez plaka</span></div>
+          <div class="zrow zero reveal" style="--i:7"><code>0</code><span>Kol düzlemi · 5 mm karbon kollar</span></div>
+          <div class="zrow reveal" style="--i:8"><code>−3,75</code><span>Alt merkez plaka</span></div>
+          <div class="zrow l reveal" style="--i:9"><code>−24/−26</code><span>Ağ podu (15° aşağı eğimli) · 6S batarya kızağı</span></div>
+        </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 · AVİYONİK -->
+<section class="slide" id="s5" data-title="Aviyonik">
+  <div class="wrap">
+    <div class="eyebrow reveal" style="--i:0">04 / AVİYONİK VE KONTROL ELEKTRONİĞİ</div>
+    <h2 class="reveal" style="--i:1">Çift işlemci: <em>uçuşu</em> bir beyin, <em>avı</em> diğeri yönetir.</h2>
+    <div class="reveal scrollx" style="--i:2;margin-top:6px">
+      <svg class="avio" viewBox="0 0 800 440" role="img" aria-label="Aviyonik mimari blok şeması">
+        <!-- edges -->
+        <path class="e" d="M200 67 H250 V85 H300"/>
+        <path class="e" d="M200 145 H250 V125 H300"/>
+        <path class="e l" d="M400 150 V230"/>
+        <path class="e" d="M200 275 H300"/>
+        <path class="e a" d="M115 336 V302"/>
+        <path class="e l" d="M500 262 H550 V167 H600"/>
+        <path class="e l" d="M500 300 H550 V317 H600"/>
+        <path class="e" d="M685 344 V372"/>
+        <text class="lbl" x="206" y="60">CSI</text>
+        <text class="lbl" x="206" y="160">I²C</text>
+        <text class="lbl" x="410" y="195">UART · MAVLink</text>
+        <text class="lbl" x="214" y="268">UART</text>
+        <text class="lbl" x="124" y="324">868 MHz LoRa</text>
+        <text class="lbl" x="556" y="235">PWM</text>
+        <text class="lbl" x="556" y="332">DShot</text>
+        <!-- nodes -->
+        <g class="n"><rect x="30" y="40" width="170" height="54" rx="10"/><text class="t1" x="46" y="63">Kamera Modülü 3</text><text class="t2" x="46" y="80">IMX708 · 12 MP · PDAF</text></g>
+        <g class="n"><rect x="30" y="118" width="170" height="54" rx="10"/><text class="t1" x="46" y="141">VL53L1X ToF</text><text class="t2" x="46" y="158">940 nm VCSEL · 400 cm</text></g>
+        <g class="n hot"><rect x="300" y="40" width="200" height="110" rx="14"/><text class="t1" x="320" y="72">Raspberry Pi 5 · 4 GB</text><text class="t2" x="320" y="92">GÖREV BİLGİSAYARI</text><text class="t2" x="320" y="112">ARM Cortex-A76 · 2,4 GHz</text><text class="t2" x="320" y="128">ROS 2 · C++ · 30 FPS</text></g>
+        <g class="n hot"><rect x="300" y="230" width="200" height="110" rx="14"/><text class="t1" x="320" y="262">SpeedyBee F405 V4</text><text class="t2" x="320" y="282">UÇUŞ KONTROLCÜSÜ</text><text class="t2" x="320" y="302">STM32F405 · BMI270 IMU</text><text class="t2" x="320" y="318">8 kHz döngü · BLE 5.0</text></g>
+        <g class="n"><rect x="30" y="248" width="170" height="54" rx="10"/><text class="t1" x="46" y="271">AS32-DTU20 LoRa</text><text class="t2" x="46" y="288">868 MHz · 128-bit şifreli</text></g>
+        <g class="n"><rect x="30" y="336" width="170" height="54" rx="10"/><text class="t1" x="46" y="359">Yer İstasyonu</text><text class="t2" x="46" y="376">Telemetri · komut</text></g>
+        <g class="n"><rect x="600" y="140" width="170" height="54" rx="10"/><text class="t1" x="616" y="163">SG90 Fırlatma Servosu</text><text class="t2" x="616" y="180">Tetik pimi · PWM</text></g>
+        <g class="n"><rect x="600" y="290" width="170" height="54" rx="10"/><text class="t1" x="616" y="313">4-in-1 ESC · 60A</text><text class="t2" x="616" y="330">80 A anlık · 6S</text></g>
+        <g class="n"><rect x="600" y="372" width="170" height="54" rx="10"/><text class="t1" x="616" y="395">4× Emax ECO II 2807</text><text class="t2" x="616" y="412">1300KV · HQProp 7040</text></g>
+      </svg>
+    </div>
+    <div class="chips reveal" style="--i:3"><span class="chip l">Gecikme <b>&lt; 35 ms</b></span><span class="chip c">Motor döngüsü <b>8 kHz</b></span><span class="chip">Görüntü <b>1080p / 720p · 30 FPS</b></span><span class="chip">Fail-safe donanım seviyesinde</span></div>
+  </div>
+</section>
+
+<!-- 06 · HABERLEŞME -->
+<section class="slide" id="s6" data-title="Haberleşme">
+  <div class="wrap split">
+    <div>
+      <div class="eyebrow reveal" style="--i:0">05 / HABERLEŞME VE ELEKTRONİK HARP</div>
+      <h2 class="reveal" style="--i:1">Tek hatta bağımlı kalma: <em>frekans çeşitliliği.</em></h2>
+      <p class="lede reveal" style="--i:2">Gerçek sahadaki en kritik zafiyet düşman karıştırıcı (jammer) tehdididir. Bu yüzden saha ayarı ile taktik datalink ayrı katmanlarda tasarlandı.</p>
+      <div class="chips reveal" style="--i:3"><span class="chip c">CSS yayılı spektrum</span><span class="chip l">128-bit şifreleme</span><span class="chip">CRC hata kontrolü</span><span class="chip">8–28 V besleme</span></div>
+      <div class="note cy reveal" style="--i:4"><strong>Mekanik not:</strong> Endüstriyel kutu (95 × 84 × 25 mm) pervane koridoruna sığmadığı için modülün SX1278 RF kartı, hafif 3D baskı kılıfla arka sırta yerleştirildi.</div>
+    </div>
+    <div>
+      <div class="panel reveal" style="--i:2"><h3><span>Menzil merdiveni</span><b>görüş hattı</b></h3>
+        <div class="lad">
+          <div class="row"><div>BLE 5.0<small>saha kalibrasyonu</small></div><div class="bar"><i style="--w:4%;--i:0"></i></div><div class="val">yakın saha</div></div>
+          <div class="row"><div>868 MHz LoRa<small>prototip · AS32-DTU20</small></div><div class="bar"><i style="--w:15%;--i:1"></i></div><div class="val">3 – 4+ km</div></div>
+          <div class="row"><div>FHSS taktik telsiz<small>askeri hedef</small></div><div class="bar amber"><i style="--w:100%;--i:2"></i></div><div class="val">15 – 30 km</div></div>
+        </div>
+      </div>
+      <table class="table reveal" style="--i:3;margin-top:14px"><thead><tr><th>Parametre</th><th>Prototip</th><th>Operasyonel</th></tr></thead><tbody>
+        <tr><td>Kısa mesafe</td><td class="m">BLE 5.0</td><td class="m">Korumalı UWB</td></tr>
+        <tr><td>Telemetri / komut</td><td class="m">868 MHz LoRa</td><td class="m">FHSS taktik datalink</td></tr>
+        <tr><td>EH direnci</td><td class="m">CSS + 128-bit kripto</td><td class="m">DSSS / FHSS anti-jamming</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+</section>
+
+<!-- 07 · SENSÖRLER -->
+<section class="slide" id="s7" data-title="Sensörler">
+  <div class="wrap split">
+    <div>
+      <div class="eyebrow reveal" style="--i:0">06 / SENSÖR GRUBU VE HEDEF ALGILAMA</div>
+      <h2 class="reveal" style="--i:1">Gözler, mesafe ölçer ve <em>denge duyusu.</em></h2>
+      <div class="cols2" style="grid-template-columns:1fr;gap:10px">
+        <div class="card reveal" style="--i:2"><h4><span>ToF</span>VL53L1X · 400 cm</h4><ul><li>940 nm VCSEL lazer; 3–4 m önleme penceresinde mesafeyi <b>milimetre çözünürlüğünde</b> doğrular</li><li>Ateşleme zamanlamasını kesin tetikler</li><li><b>Nihai hedef:</b> sis / gece çalışan 77 GHz FMCW mmWave radar</li></ul></div>
+        <div class="card reveal" style="--i:3"><h4><span>OPT</span>Pi Kamera Modülü 3 · IMX708</h4><ul><li>12 MP sensör, faz algılamalı otomatik odak (PDAF), HDR</li><li>Dinamik hedeflerde netliği kaybetmeden açısal koordinat takibi</li></ul></div>
+        <div class="card reveal" style="--i:4"><h4><span>IMU</span>6 eksenli ataletsel birim</h4><ul><li>Jiroskop + ivmeölçer; açısal hız ve gövde oryantasyonu takibi</li></ul></div>
+      </div>
+    </div>
+    <div class="reveal" style="--i:2">
+      <svg viewBox="0 0 400 400" style="width:100%;max-width:420px;margin:auto;display:block" role="img" aria-label="Radar tarama animasyonu">
+        <defs><radialGradient id="sweepg" cx="0" cy="0" r="1"><stop offset="0" stop-color="#d7fd69" stop-opacity=".5"/><stop offset="1" stop-color="#d7fd69" stop-opacity="0"/></radialGradient></defs>
+        <g transform="translate(200,200)" fill="none" stroke="#7be3e533">
+          <circle r="190"/><circle r="142"/><circle r="95"/><circle r="48"/>
+          <line x1="-190" x2="190"/><line y1="-190" y2="190"/>
+          <path d="M0 0L134 -134M0 0L-134 -134M0 0L134 134M0 0L-134 134" stroke="#7be3e51a"/>
+          <g style="animation:spin 5s linear infinite;transform-origin:0 0"><path d="M0 0L190 0A190 190 0 0 0 134 -134Z" fill="url(#sweepg)" stroke="none"/><line x2="190" stroke="#d7fd69" stroke-opacity=".9"/></g>
+          <circle r="5" fill="#d7fd69" stroke="none"/>
+          <g stroke="none" fill="#ff7b7b"><circle cx="92" cy="-70" r="5" style="animation:blink 1.4s infinite"/><circle cx="92" cy="-70" r="12" fill="none" stroke="#ff7b7b88"/></g>
+          <text x="108" y="-74" fill="#ff9a9a" stroke="none" font-family="ui-monospace,monospace" font-size="10" letter-spacing=".1em">HEDEF · 3,4 m</text>
+          <text x="-186" y="-196" fill="#6b7884" stroke="none" font-family="ui-monospace,monospace" font-size="9"></text>
+          <text x="52" y="14" fill="#6b7884" stroke="none" font-family="ui-monospace,monospace" font-size="9">1 m</text><text x="99" y="14" fill="#6b7884" stroke="none" font-family="ui-monospace,monospace" font-size="9">2 m</text><text x="146" y="14" fill="#6b7884" stroke="none" font-family="ui-monospace,monospace" font-size="9">3 m</text><text x="193" y="14" fill="#6b7884" stroke="none" font-family="ui-monospace,monospace" font-size="9" transform="translate(-14,0)">4 m</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 08 · GÜÇ BÜTÇESİ -->
+<section class="slide" id="s8" data-title="Güç bütçesi">
+  <div class="wrap split">
+    <div>
+      <div class="eyebrow reveal" style="--i:0">07 / GÜÇ TÜKETİMİ BÜTÇESİ</div>
+      <h2 class="reveal" style="--i:1">Enerjinin <em>%96'sını</em> motorlar yer.</h2>
+      <p class="lede reveal" style="--i:2">Aviyonik ve görev yükü, aktif görevde toplam uçuş gücünün yalnızca <b>~%3,8'i</b> kadardır. Asıl bütçe tahrik sistemindedir.</p>
+      <div class="panel reveal" style="--i:3"><h3><span>Genel sistem · ana batarya hattı</span><b>W</b></h3>
+        <div class="pw">
+          <div class="row"><div>Bekleme<small>0,45 A</small></div><div class="bar"><i style="--w:1%;--i:0"></i></div><div class="val">10 W</div></div>
+          <div class="row"><div>Hover<small>12,8 A</small></div><div class="bar"><i style="--w:5.5%;--i:1"></i></div><div class="val">283,2 W</div></div>
+          <div class="row"><div>Aktif görev<small>18,7 A</small></div><div class="bar"><i style="--w:8%;--i:2"></i></div><div class="val">415 W</div></div>
+          <div class="row"><div>%75 gaz (dalış)<small>tepe</small></div><div class="bar amber"><i style="--w:32.3%;--i:3"></i></div><div class="val">1.675 W</div></div>
+          <div class="row"><div>Tam gaz<small>statik tepe</small></div><div class="bar red"><i style="--w:100%;--i:4"></i></div><div class="val">5.185 W</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="panel reveal" style="--i:3"><h3><span>Aviyonik · aktif görev</span><b>15,6 W · 0,70 A</b></h3>
+      <div class="pw mini-pw">
+        <div class="row"><div>Raspberry Pi 5 + fan</div><div class="bar"><i style="--w:100%;--i:0"></i></div><div class="val">10,5</div></div>
+        <div class="row"><div>Regülatör kayıpları</div><div class="bar"><i style="--w:15.2%;--i:1"></i></div><div class="val">1,6</div></div>
+        <div class="row"><div>Uçuş kontrolcüsü</div><div class="bar"><i style="--w:14.3%;--i:2"></i></div><div class="val">1,5</div></div>
+        <div class="row"><div>Pi Kamera 3</div><div class="bar"><i style="--w:11.9%;--i:3"></i></div><div class="val">1,25</div></div>
+        <div class="row"><div>LoRa telsiz</div><div class="bar"><i style="--w:5.7%;--i:4"></i></div><div class="val">0,6</div></div>
+        <div class="row"><div>VL53L1X ToF</div><div class="bar"><i style="--w:.6%;--i:5"></i></div><div class="val">0,06</div></div>
+        <div class="row"><div>SG90 servo</div><div class="bar"><i style="--w:.5%;--i:6"></i></div><div class="val">0,05</div></div>
+      </div>
+      <p class="meta" style="margin-top:16px">SG90 tetikleme anında ~1 sn 650 mA stall piki (3,25 W)</p>
+    </div>
+  </div>
+</section>
+
+<!-- 09 · BATARYA -->
+<section class="slide" id="s9" data-title="Batarya">
+  <div class="wrap">
+    <div class="eyebrow reveal" style="--i:0">07.2 / BATARYA SEÇİMİ VE UÇUŞ SÜRESİ</div>
+    <h2 class="reveal" style="--i:1">4S'ten 6S'e: <em>6 dakikadan 14 dakikaya.</em></h2>
+    <p class="lede reveal" style="--i:2">Önceki 4S 3300–3400 mAh konsepti (50,3 Wh) 7″ önleme görevinde ~6 dk uçuş sunuyor ve yüksek tork talebinde akım darboğazı yaratıyordu. <b>6S 5200 mAh 40C LiPo</b> kesinleştirildi.</p>
+    <div class="eq">
+      <div class="eqc reveal" style="--i:3"><div class="k">Toplam enerji</div><div class="v"><span class="cnt" data-to="115.44" data-dec="2">0</span><small>Wh</small></div><div class="f">22,2 V × 5,2 Ah</div></div>
+      <div class="eqc reveal" style="--i:4"><div class="k">Kullanılabilir (%85 DoD)</div><div class="v"><span class="cnt" data-to="98.12" data-dec="2">0</span><small>Wh</small></div><div class="f">%15 kritik rezerv hariç</div></div>
+      <div class="eqc reveal" style="--i:5"><div class="k">Hover süresi</div><div class="v"><span class="cnt" data-to="20.8" data-dec="1">0</span><small>dk</small></div><div class="f">98,12 Wh ÷ 283,2 W</div></div>
+      <div class="eqc reveal" style="--i:6"><div class="k">Aktif önleme süresi</div><div class="v"><span class="cnt" data-to="14.2" data-dec="1">0</span><small>dk</small></div><div class="f">98,12 Wh ÷ 415 W</div></div>
+    </div>
+    <div class="cols2" style="margin-top:22px">
+      <div class="panel reveal" style="--i:7"><h3><span>Aktif görev süresi karşılaştırması</span><b>dk</b></h3>
+        <div class="vs">
+          <div class="row"><div>4S 3300 mAh</div><div class="bar amber"><i style="--w:42%;--i:0"></i></div><div class="val">~6</div></div>
+          <div class="row"><div>6S 5200 mAh</div><div class="bar"><i style="--w:100%;--i:1"></i></div><div class="val">14,2</div></div>
+        </div></div>
+      <div class="panel reveal" style="--i:8"><h3><span>Deşarj kapasitesi</span><b>uyumlu</b></h3>
+        <p class="lede" style="margin:0;font-size:14px"><b>5,2 Ah × 40C = 208 A</b> sürekli deşarj — dört motorun tam gaz tepe tüketimi (~205 A) ve ESC sürekli limiti (240 A) ile uyumlu.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 · GÜÇ DAĞITIMI -->
+<section class="slide" id="s10" data-title="Güç dağıtımı">
+  <div class="wrap">
+    <div class="eyebrow reveal" style="--i:0">07.3 / GÜÇ DAĞITIM MİMARİSİ</div>
+    <h2 class="reveal" style="--i:1">Üç izole hat, <em>sıfır brownout.</em></h2>
+    <p class="lede reveal" style="--i:2">SpeedyBee'nin dahili 5V BEC'i en fazla 3 A (15 W) verir. Pi 5 (pik 14,5 W), kamera ve servo aynı hattaysa tetikleme anında voltaj düşer. Çözüm: hatları ayırmak.</p>
+    <div class="rail-wrap reveal" style="--i:3">
+      <div class="batt"><b>6S LiPo · 22,2 V</b><span>XT60 · 12 AWG SİLİKON KABLO</span></div>
+      <div class="stem"></div>
+      <div class="rails">
+        <div class="rail" style="--c:var(--lime)"><div class="v">VBAT · 22,2 V</div><h4>Yüksek akım tahrik hattı</h4><ul><li>SpeedyBee 60A 4-in-1 ESC</li><li>4 motor</li><li>AS32-DTU20 LoRa (8–28 V, düşük akım)</li></ul></div>
+        <div class="rail" style="--c:var(--cyan)"><div class="v">SY8205 · 5 V / 5 A</div><h4>İzole görev bilgisayarı hattı</h4><ul><li>Raspberry Pi 5 + aktif soğutucu</li><li>Pi Kamera Modülü 3</li><li>VL53L1X ToF sensörü</li></ul></div>
+        <div class="rail" style="--c:var(--amber)"><div class="v">FC BEC · 5 V / 3 A</div><h4>Uçuş kontrol ve aktüatör hattı</h4><ul><li>STM32F405 uçuş kontrolcüsü</li><li>Filtreli PWM üzerinden SG90 tetik servosu</li></ul></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 · GÖREV DÖNGÜSÜ -->
+<section class="slide" id="loop" data-title="Görev döngüsü">
+  <div class="wrap">
+    <div class="eyebrow reveal" style="--i:0">08 / YAZILIM MİMARİSİ VE AVLAMA GÖREV DÖNGÜSÜ</div>
+    <h2 class="reveal" style="--i:1">Tara. Kilitlen. <em>Yönel. Fırlat.</em></h2>
+    <div class="steps reveal" style="--i:2" id="steps">
+      <div class="step on"><div class="n">01 · TARAMA</div><h4>Devriye ve alan taraması</h4><p>İHA belirlenen irtifada devriye atar; görüntü işleme kanalıyla hava sahasını tarar.</p></div>
+      <div class="step"><div class="n">02 · TESPİT</div><h4>Kamera + ToF ile kilitlenme</h4><p>Hedef algılandığı anda optik merkezleme yapılır, açısal takip modu devreye girer.</p></div>
+      <div class="step"><div class="n">03 · MANEVRA</div><h4>Proportional Navigation</h4><p>PN güdümü hedefin rotasını öngörür ve aracı hedefin yaklaşma konisine yönlendirir.</p></div>
+      <div class="step"><div class="n">04 · ÖNLEME</div><h4>Ağ fırlatma ve kilitleme</h4><p>3–4 m'de ToF mesafeyi doğrular; SG90 pimi serbest bırakır, yay 2,5 × 2,5 m ağı fırlatır.</p></div>
+    </div>
+    <div class="gauge reveal" style="--i:3">
+      <div class="hd"><span>VL53L1X · hedef mesafesi</span><b>ATEŞLEME PENCERESİ 3 – 4 m</b></div>
+      <div class="track"><div class="line"></div>
+        <div class="zone"><span>TETİK</span></div>
+        <div class="tick" style="left:0"><em>5 m</em></div><div class="tick" style="left:20%"><em>4 m</em></div><div class="tick" style="left:40%"><em>3 m</em></div><div class="tick" style="left:60%"><em>2 m</em></div><div class="tick" style="left:80%"><em>1 m</em></div><div class="tick" style="left:100%"><em>0</em></div>
+        <div class="marker"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 · YERLEŞİM / CG -->
+<section class="slide" id="s12" data-title="Yerleşim ve CG">
+  <div class="wrap">
+    <div class="eyebrow reveal" style="--i:0">09 / YERLEŞİM PLANI VE AĞIRLIK MERKEZİ</div>
+    <h2 class="reveal" style="--i:1">CG, motor merkezinden sadece <em>1,48 mm</em> kaçık.</h2>
+    <div class="split" style="grid-template-columns:minmax(0,1.5fr) minmax(260px,.8fr);gap:34px;align-items:start;margin-top:8px">
+      <div class="reveal" style="--i:2">
+        <svg class="cg-svg" viewBox="0 0 660 340" role="img" aria-label="Yandan görünüm bileşen yerleşimi ve ağırlık merkezi">
+          <rect x="1" y="1" width="658" height="338" rx="16" fill="#0a1118" stroke="#ffffff16"/>
+          <!-- axes: x = 330 + Y*1.5 ; y = 180 - Z*1.5 ; nose to the right -->
+          <line x1="20" y1="180" x2="640" y2="180" stroke="#ffffff22" stroke-dasharray="3 6"/>
+          <line x1="330" y1="20" x2="330" y2="320" stroke="#ffffff14" stroke-dasharray="3 6"/>
+          <text class="lb" x="28" y="172">KOL DÜZLEMİ Z = 0</text><text class="lb" x="600" y="40">+Y BURUN</text><text class="lb" x="28" y="40">−Y KUYRUK</text>
+          <!-- canopy outline -->
+          <path d="M170 150 Q200 112 260 108 L420 108 Q470 112 492 150 L470 168 L200 168Z" fill="#7be3e50d" stroke="#7be3e555"/>
+          <!-- chassis plates -->
+          <rect x="170" y="148" width="300" height="5" rx="2" class="part"/><rect x="170" y="174" width="300" height="5" rx="2" class="part"/>
+          <!-- battery -->
+          <rect x="164" y="186" width="252" height="60" rx="6" class="part a"/><text class="lb" x="232" y="220">6S LiPo · 730 g</text>
+          <!-- pod -->
+          <g transform="rotate(15 486 216)"><rect x="440" y="204" width="100" height="26" rx="8" class="part l"/></g><text class="lb" x="440" y="262">AĞ PODU · 185 g · 15° eğim</text>
+          <!-- pi5 -->
+          <rect x="264" y="112" width="128" height="26" rx="4" class="part l"/><text class="lb" x="288" y="130">Raspberry Pi 5</text>
+          <!-- camera, tof -->
+          <circle cx="462" cy="165" r="8" class="part"/>
+          <circle cx="468" cy="129" r="6" class="part l"/><text class="lb" x="428" y="100">KAMERA · ToF</text>
+          <!-- lora -->
+          <rect x="226" y="88" width="24" height="16" rx="3" class="part a"/><line x1="238" y1="88" x2="238" y2="62" stroke="#ffc66e"/><text class="lb" x="190" y="54">LoRa + anten</text>
+          <!-- buck -->
+          <rect x="266" y="166" width="14" height="8" rx="2" class="part"/>
+          <!-- motor/props -->
+          <g class="part"><rect x="150" y="157" width="16" height="22" rx="3"/><rect x="494" y="157" width="16" height="22" rx="3"/></g>
+          <line x1="130" y1="152" x2="190" y2="152" stroke="#7be3e5" stroke-width="2"/><line x1="470" y1="152" x2="530" y2="152" stroke="#7be3e5" stroke-width="2"/>
+          <text class="lb" x="116" y="144">PERVANE</text>
+          <!-- CG -->
+          <g class="cgm"><circle class="p" cx="328" cy="186" r="22" fill="none" stroke="#ff7b7b"/>
+          <circle cx="328" cy="186" r="6" fill="#ff7b7b"/><line x1="308" y1="186" x2="348" y2="186" stroke="#ff7b7b"/><line x1="328" y1="166" x2="328" y2="206" stroke="#ff7b7b"/></g>
+          <line x1="328" y1="246" x2="328" y2="282" stroke="#ff7b7b88" stroke-dasharray="3 3"/><text class="lb" x="336" y="290" style="fill:#ff9a9a">CG (Y −1,48 ; Z −3,7 mm)</text>
+          <!-- scale -->
+          <line x1="40" y1="300" x2="190" y2="300" stroke="#ffffff44"/><line x1="40" y1="296" x2="40" y2="304" stroke="#ffffff44"/><line x1="190" y1="296" x2="190" y2="304" stroke="#ffffff44"/><text class="lb" x="40" y="318">100 mm</text>
+        </svg>
+        <p class="meta" style="margin-top:12px">YANDAN GÖRÜNÜM · ŞEMATİK · REFERANS: 4 MOTORUN GEOMETRİK MERKEZİ (X=0, Y=0, Z=0)</p>
+      </div>
+      <div class="reveal" style="--i:3">
+        <div class="panel"><h3><span>Kütle bütçesi</span><b>1.665 g</b></h3>
+          <div class="massrow">
+            <span>6S LiPo batarya</span><span class="val">730 g</span><div class="bar amber"><i style="--w:100%;--i:0"></i></div>
+            <span>4× motor</span><span class="val">196 g</span><div class="bar"><i style="--w:26.8%;--i:1"></i></div>
+            <span>Ağ fırlatma podu + ağ</span><span class="val">185 g</span><div class="bar"><i style="--w:25.3%;--i:2"></i></div>
+            <span>Şasi</span><span class="val">145 g</span><div class="bar"><i style="--w:19.9%;--i:3"></i></div>
+            <span>PETG canopy + radom</span><span class="val">145 g</span><div class="bar"><i style="--w:19.9%;--i:4"></i></div>
+            <span>Raspberry Pi 5 + soğutucu</span><span class="val">74 g</span><div class="bar"><i style="--w:10.1%;--i:5"></i></div>
+          </div>
+        </div>
+        <div class="note cy" style="margin-top:12px"><strong>Recoil kompanzasyonu:</strong> yay serbest kalınca gövdeye ~12 N geri tepme gelir; uçuş kontrolcüsünün Feed-Forward PID türev filtresi, pitch düzeltmesiyle gövde açısını sabit tutar.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 · BOM -->
+<section class="slide" id="s13" data-title="Malzeme listesi">
+  <div class="wrap">
+    <div class="eyebrow reveal" style="--i:0">10 / DOĞRULANMIŞ MALZEME LİSTESİ (BOM)</div>
+    <h2 class="reveal" style="--i:1">18 parça, tamamı <em>stokta ve fiyatlı.</em></h2>
+    <div class="bom reveal" style="--i:2">
+      <div>
+        <div class="bi"><span class="no">01</span><span class="nm"><a href="https://www.f1depo.com/urun/hskrc-mark4-7-drone-govdesi-7-inc-inch" target="_blank" rel="noopener">HSKRC Mark4 7″ karbon şasi</a></span><span class="pr">2.142,00 ₺</span><div class="bar"><i style="--w:30%;--i:0"></i></div></div>
+        <div class="bi"><span class="no">02</span><span class="nm"><a href="https://www.robotistan.com/petg-3d-printer-filament" target="_blank" rel="noopener">PETG filament (kabuk)</a></span><span class="pr">743,79 ₺</span><div class="bar"><i style="--w:10.4%;--i:1"></i></div></div>
+        <div class="bi"><span class="no">03</span><span class="nm"><a href="https://www.f1depo.com/urun/speedybee-f405-v4-60a-30x30-stack-ucus-kontrol-karti" target="_blank" rel="noopener">SpeedyBee F405 V4 60A stack</a></span><span class="pr">5.508,00 ₺</span><div class="bar"><i style="--w:77%;--i:2"></i></div></div>
+        <div class="bi"><span class="no">04</span><span class="nm"><a href="https://www.robotistan.com/raspberry-pi-5-4gb" target="_blank" rel="noopener">Raspberry Pi 5 · 4 GB</a></span><span class="pr">7.152,32 ₺</span><div class="bar"><i style="--w:100%;--i:3"></i></div></div>
+        <div class="bi"><span class="no">05</span><span class="nm"><a href="https://www.f1depo.com/urun/sy8205-voltaj-dusurucu-5v-5a" target="_blank" rel="noopener">SY8205 5V 5A regülatör</a></span><span class="pr">135,00 ₺</span><div class="bar"><i style="--w:1.9%;--i:4"></i></div></div>
+        <div class="bi"><span class="no">06</span><span class="nm"><a href="https://www.robotistan.com/raspberrypi-camera-module" target="_blank" rel="noopener">Pi Kamera Modülü 3</a></span><span class="pr">2.226,20 ₺</span><div class="bar"><i style="--w:31%;--i:5"></i></div></div>
+        <div class="bi"><span class="no">07</span><span class="nm"><a href="https://www.f1depo.com/urun/as32-dtu20-sx1278-868mhz-100mw-transceiver-modulu" target="_blank" rel="noopener">AS32-DTU20 868 MHz LoRa</a></span><span class="pr">2.142,00 ₺</span><div class="bar"><i style="--w:30%;--i:6"></i></div></div>
+      </div>
+      <div>
+        <div class="bi"><span class="no">08</span><span class="nm"><a href="https://www.f1depo.com/urun/vl53l1x-tof-lazer-sensor-400cm" target="_blank" rel="noopener">VL53L1X ToF sensörü</a></span><span class="pr">183,60 ₺</span><div class="bar"><i style="--w:2.6%;--i:7"></i></div></div>
+        <div class="bi"><span class="no">09</span><span class="nm"><a href="https://www.f1depo.com/urun/tower-pro-sg90-rc-mini-9gr-servo-motor" target="_blank" rel="noopener">TowerPro SG90 servo</a></span><span class="pr">76,50 ₺</span><div class="bar"><i style="--w:1.1%;--i:8"></i></div></div>
+        <div class="bi"><span class="no">10</span><span class="nm"><a href="https://www.f1depo.com/urun/emax-eco-ii-2807-3-6s-1300kv" target="_blank" rel="noopener">Emax ECO II 2807 1300KV <small>4 adet × 1.740,00 ₺</small></a></span><span class="pr">6.960,00 ₺</span><div class="bar"><i style="--w:97%;--i:9"></i></div></div>
+        <div class="bi"><span class="no">11</span><span class="nm"><a href="https://www.komponentci.net/hqprop-7x4x3-7040-3-bicak-fpv-drone-pervanesi-2cw-2ccw-pmu11907" target="_blank" rel="noopener">HQProp 7040 pervane <small>2 takım × 492,59 ₺</small></a></span><span class="pr">985,18 ₺</span><div class="bar"><i style="--w:13.8%;--i:10"></i></div></div>
+        <div class="bi"><span class="no">12</span><span class="nm"><a href="https://www.f1depo.com/urun/6s-5200mah-40c-lipo-batarya-22-2v-pil" target="_blank" rel="noopener">6S 5200 mAh 40C LiPo</a></span><span class="pr">6.854,40 ₺</span><div class="bar"><i style="--w:95.8%;--i:11"></i></div></div>
+        <div class="bi"><span class="no">13</span><span class="nm"><a href="https://www.robotistan.com/ender-3-extruder-gergi-yayi" target="_blank" rel="noopener">Karbon çelik fırlatma yayı</a></span><span class="pr">45,00 ₺</span><div class="bar"><i style="--w:.6%;--i:12"></i></div></div>
+        <div class="bi"><span class="no">14</span><span class="nm"><a href="https://www.n11.com/urun/guvenlik-agi-insaat-filesi-6mm-ip-10cm-goz-araligi-109064354" target="_blank" rel="noopener">Poliamid düğüm ağı (faydalı yük)</a></span><span class="pr">180,00 ₺</span><div class="bar"><i style="--w:2.5%;--i:13"></i></div></div>
+      </div>
+    </div>
+    <div class="total reveal" style="--i:3"><div><div class="k">Prototip genel maliyet · KDV dahil</div></div><div class="v"><span class="cnt" data-to="35333.99" data-dec="2">0</span> ₺</div></div>
+  </div>
+</section>
+
+<!-- 14 · FAIL-SAFE -->
+<section class="slide" id="s14" data-title="Fail-safe">
+  <div class="wrap">
+    <div class="eyebrow reveal" style="--i:0">11 / EMNİYET VE FAIL-SAFE MATRİSİ</div>
+    <h2 class="reveal" style="--i:1">Beş arıza, <em>beş otonom tepki.</em></h2>
+    <div class="fs">
+      <div class="fsr reveal" style="--i:2"><div class="s"><i>01 · BAĞLANTI</i>Telsiz / BLE bağlantı kopması</div><div><span class="k">Algılama</span>Heartbeat paketinin 3 sn kesilmesi</div><div class="r"><span class="k">Tepki</span>Konum ve irtifa kilitlenir (Loiter). 15 sn yanıt yoksa otonom Eve Dönüş (RTL).</div></div>
+      <div class="fsr reveal" style="--i:3"><div class="s"><i>02 · DATALINK</i>Telemetri / datalink kaybı</div><div><span class="k">Algılama</span>868 MHz LoRa soket zaman aşımı</div><div class="r"><span class="k">Tepki</span>Görev iptal; 30 m emniyet irtifasına tırman, kalkış koordinatına dön.</div></div>
+      <div class="fsr reveal" style="--i:4"><div class="s"><i>03 · BATARYA</i>Kritik seviye (&lt; %15)</div><div><span class="k">Algılama</span>ESC ve uçuş kartı voltaj / akım telemetrisi</div><div class="r"><span class="k">Tepki</span>Görev derhal biter; bulunduğu yerde dikey, kontrollü yumuşak iniş.</div></div>
+      <div class="fsr reveal" style="--i:5"><div class="s"><i>04 · OPTİK</i>Hedef görüş kaybı</div><div><span class="k">Algılama</span>Takip algoritması 5 kare üst üste hedef bulamaz</div><div class="r"><span class="k">Tepki</span>Son hareket vektörüne 2 sn yönelir; bulamazsa devriye irtifasına yükselir.</div></div>
+      <div class="fsr reveal" style="--i:6"><div class="s"><i>05 · FIRLATICI</i>Mekanizma arızası</div><div><span class="k">Algılama</span>ToF kovan açılmasını teyit edemez</div><div class="r"><span class="k">Tepki</span>İkinci servo darbesi; kilit açılmazsa görev iptal ve üsse dönüş.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 15 · RİSK -->
+<section class="slide" id="s15" data-title="Risk analizi">
+  <div class="wrap">
+    <div class="eyebrow reveal" style="--i:0">12 / RİSK ANALİZİ VE ÖNLEM MATRİSİ</div>
+    <h2 class="reveal" style="--i:1">Riskler bilinen, <em>önlemler tasarımın içinde.</em></h2>
+    <div class="risks">
+      <div class="rk reveal" style="--i:2"><div class="t">İşlemci aşırı ısınması</div><div class="lv mid l2"><span>Olasılık · Orta</span><b><i></i><i></i><i></i></b></div><div class="lv high l3"><span>Şiddet · Yüksek</span><b><i></i><i></i><i></i></b></div><div class="d">Kaporta üzerindeki NACA soğutma kanalları ve Pi 5 aktif fanlı alüminyum soğutucu blok.</div></div>
+      <div class="rk reveal" style="--i:3"><div class="t">Görev bilgisayarı brownout</div><div class="lv low l1"><span>Olasılık · Düşük</span><b><i></i><i></i><i></i></b></div><div class="lv crit l3"><span>Şiddet · Kritik</span><b><i></i><i></i><i></i></b></div><div class="d">Pi 5 hattı FC BEC'inden ayrıldı; bağımsız SY8205 5V 5A regülatörden beslenir.</div></div>
+      <div class="rk reveal" style="--i:4"><div class="t">Güneş ışığında optik körleşme</div><div class="lv mid l2"><span>Olasılık · Orta</span><b><i></i><i></i><i></i></b></div><div class="lv mid l2"><span>Şiddet · Orta</span><b><i></i><i></i><i></i></b></div><div class="d">Kameraya entegre polarize lens filtresi ve yazılımsal histogram eşitleme (CLAHE).</div></div>
+      <div class="rk reveal" style="--i:5"><div class="t">Ağın pervaneye dolanması</div><div class="lv low l1"><span>Olasılık · Düşük</span><b><i></i><i></i><i></i></b></div><div class="lv crit l3"><span>Şiddet · Kritik</span><b><i></i><i></i><i></i></b></div><div class="d">Namlu pervane düzleminin 50 mm altında ve 15° aşağı açıyla konumlandırıldı.</div></div>
+      <div class="rk reveal" style="--i:6"><div class="t">Elektronik harp / karıştırma</div><div class="lv high l3"><span>Olasılık · Yüksek</span><b><i></i><i></i><i></i></b></div><div class="lv high l3"><span>Şiddet · Yüksek</span><b><i></i><i></i><i></i></b></div><div class="d">868 MHz LoRa yayılı spektrum; sinyal kesintisinde otomatik otonom eve dönüş (RTL).</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 16 · YOL HARİTASI / KAPANIŞ -->
+<section class="slide" id="s16" data-title="Yol haritası">
+  <div class="orbit"><b></b></div>
+  <div class="wrap">
+    <div class="eyebrow reveal" style="--i:0">YOL HARİTASI · PROTOTİPTEN OPERASYONEL HEDEFE</div>
+    <h2 class="reveal" style="--i:1">Bugün prototip, yarın <em>sürü devriyesi.</em></h2>
+    <div class="hd2 reveal" style="--i:2"><span>Parametre</span><span>Saha prototipi</span><span></span><span>Nihai hedef</span></div>
+    <div class="road" style="margin-top:8px">
+      <div class="rd reveal" style="--i:3"><span class="k">Gövde</span><span>7″ karbon iskelet + kompozit kaporta</span><span class="ar">→</span><span class="t">Tam entegre monokok stealth gövde</span></div>
+      <div class="rd reveal" style="--i:4"><span class="k">Boyut</span><span>295 mm çapraz motor ekseni</span><span class="ar">→</span><span class="t">450 × 380 × 120 mm</span></div>
+      <div class="rd reveal" style="--i:5"><span class="k">Kalkış ağırlığı</span><span>1.665 g</span><span class="ar">→</span><span class="t">2.800 g</span></div>
+      <div class="rd reveal" style="--i:6"><span class="k">Yatay hız</span><span>115+ km/s</span><span class="ar">→</span><span class="t">175+ km/s</span></div>
+      <div class="rd reveal" style="--i:7"><span class="k">Havada kalış</span><span>~14 dk aktif / ~21 dk hover</span><span class="ar">→</span><span class="t">22 – 25 dakika</span></div>
+      <div class="rd reveal" style="--i:8"><span class="k">Önleme</span><span>Yay + servo tahrikli Kevlar ağ podu</span><span class="ar">→</span><span class="t">Piroteknik / CO₂ tahrikli akıllı ağ kartuşu</span></div>
+      <div class="rd reveal" style="--i:9"><span class="k">Çalışma modu</span><span>Otonom hedef kilitleme · yarı otonom uçuş</span><span class="ar">→</span><span class="t">Tam otonom sürü ve devriye önleme</span></div>
+    </div>
+    <p class="meta reveal" style="--i:10">TEŞEKKÜRLER · SORULARINIZ İÇİN HAZIRIZ</p>
+  </div>
+</section>
+
+</main>
+
+<div class="controls"><div class="count"><strong id="current">01</strong> / <span id="total">16</span></div><div class="buttons"><button id="prev" aria-label="Önceki slayt">←</button><button id="next" aria-label="Sonraki slayt">→</button></div></div>
+<div class="hint">Kaydır · ok tuşları · F tam ekran</div>
+
+<script>
+(()=>{
+  'use strict';
+
+  const deck=document.getElementById('deck');
+  const slides=[...document.querySelectorAll('.slide')];
+  const dots=document.getElementById('dots');
+  const current=document.getElementById('current');
+  const total=document.getElementById('total');
+  const bar=document.getElementById('progress');
+  const prev=document.getElementById('prev');
+  const next=document.getElementById('next');
+  const topTitle=document.getElementById('topTitle');
+  const motionQuery=window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  // The presentation can still be read if its optional controls are missing.
+  if(!deck||slides.length===0)return;
+
+  let active=-1;
+  let loopTimer=null;
+  let ticking=false;
+  let reduced=motionQuery.matches;
+
+  const pad=value=>String(value).padStart(2,'0');
+  function getSlideIndex(hash){
+    let id=hash.replace(/^#/, '');
+    try{id=decodeURIComponent(id)}catch(error){return -1}
+    return slides.findIndex(slide=>slide.id===id);
+  }
+
+  if(total)total.textContent=pad(slides.length);
+
+  // Mini drone icons use fixed, local SVG markup and a controlled color palette.
+  const spin=(x,y)=>`<g transform="translate(${x},${y})"><g class="sp"><ellipse rx="19" ry="3" fill="currentColor" fill-opacity=".55"/><ellipse rx="19" ry="3" fill="currentColor" fill-opacity=".55" transform="rotate(90)"/></g></g>`;
+  document.querySelectorAll('[data-mini]').forEach(icon=>{
+    const color=icon.dataset.mini==='red'?'#ff7b7b':'#d7fd69';
+    icon.setAttribute('color',color);
+    icon.innerHTML=`<g stroke="${color}" stroke-width="4" stroke-linecap="round" opacity=".85"><line x1="-30" y1="-30" x2="30" y2="30"/><line x1="30" y1="-30" x2="-30" y2="30"/></g>`+
+      spin(-30,-30)+spin(30,-30)+spin(-30,30)+spin(30,30)+
+      `<rect x="-15" y="-11" width="30" height="22" rx="7" fill="#0b141c" stroke="${color}" stroke-width="1.6"/><circle r="3" fill="${color}"/>`;
+  });
+
+  // Navigation dots are generated from the slide list, so their count stays in sync.
+  if(dots){
+    slides.forEach((slide,index)=>{
+      const button=document.createElement('button');
+      const title=slide.dataset.title||`Slayt ${pad(index+1)}`;
+      button.type='button';
+      button.setAttribute('aria-label',`Slayt ${pad(index+1)}: ${title}`);
+      button.title=title;
+      button.addEventListener('click',()=>go(index));
+      dots.appendChild(button);
+    });
+  }
+  const dotButtons=dots?[...dots.children]:[];
+
+  const format=(value,decimals)=>value.toLocaleString('tr-TR',{
+    minimumFractionDigits:decimals,
+    maximumFractionDigits:decimals
+  });
+
+  function runCounters(slide){
+    slide.querySelectorAll('.cnt').forEach(element=>{
+      const target=Number.parseFloat(element.dataset.to);
+      const requestedDecimals=Number.parseInt(element.dataset.dec||'0',10);
+      const decimals=Number.isFinite(requestedDecimals)?Math.min(6,Math.max(0,requestedDecimals)):0;
+      const prefix=element.dataset.pre||'';
+      const suffix=element.dataset.suf||'';
+
+      if(!Number.isFinite(target))return;
+      if(element._raf)cancelAnimationFrame(element._raf);
+      if(reduced){
+        element.textContent=prefix+format(target,decimals)+suffix;
+        return;
+      }
+
+      const startedAt=performance.now();
+      const duration=1400;
+      const tick=now=>{
+        const progress=Math.min(1,(now-startedAt)/duration);
+        const eased=1-Math.pow(1-progress,4);
+        element.textContent=prefix+format(target*eased,decimals)+(progress>=1?suffix:'');
+        if(progress<1)element._raf=requestAnimationFrame(tick);
+        else element._raf=0;
+      };
+      element._raf=requestAnimationFrame(tick);
+    });
+  }
+
+  function stopLoop(){
+    if(loopTimer!==null)window.clearInterval(loopTimer);
+    loopTimer=null;
+  }
+
+  function startLoop(){
+    stopLoop();
+    const steps=[...document.querySelectorAll('#steps .step')];
+    if(steps.length===0)return;
+    let index=0;
+    const update=()=>steps.forEach((step,stepIndex)=>step.classList.toggle('on',stepIndex===index));
+    update();
+    if(reduced)return;
+    loopTimer=window.setInterval(()=>{
+      index=(index+1)%steps.length;
+      update();
+    },1800);
+  }
+
+  function updateHash(slide,mode='replace'){
+    if(!slide.id)return;
+    const hash=`#${encodeURIComponent(slide.id)}`;
+    if(window.location.hash===hash)return;
+    try{
+      if(mode==='push')window.history.pushState(null,'',hash);
+      else window.history.replaceState(null,'',hash);
+    }catch(error){
+      // Local files or restricted browser contexts may not allow History API updates.
+    }
+  }
+
+  function setActive(index){
+    const safeIndex=Math.min(slides.length-1,Math.max(0,index));
+    if(safeIndex===active)return;
+    active=safeIndex;
+    const slide=slides[active];
+
+    slides.forEach((item,itemIndex)=>item.classList.toggle('is-active',itemIndex===active));
+    dotButtons.forEach((button,itemIndex)=>button.setAttribute('aria-current',itemIndex===active?'true':'false'));
+    if(current)current.textContent=pad(active+1);
+    if(topTitle)topTitle.textContent=slide.dataset.title?`· ${slide.dataset.title}`:'';
+    if(bar)bar.style.width=`${((active+1)/slides.length)*100}%`;
+    if(prev)prev.disabled=active===0;
+    if(next)next.disabled=active===slides.length-1;
+
+    runCounters(slide);
+    if(slide.id==='loop')startLoop();
+    else stopLoop();
+    updateHash(slide);
+  }
+
+  function detectActiveSlide(){
+    ticking=false;
+    const viewportCenter=window.innerHeight/2;
+    let closestIndex=active<0?0:active;
+    let closestDistance=Infinity;
+    slides.forEach((slide,index)=>{
+      const bounds=slide.getBoundingClientRect();
+      const center=bounds.top+bounds.height/2;
+      const distance=Math.abs(center-viewportCenter);
+      if(distance<closestDistance){
+        closestDistance=distance;
+        closestIndex=index;
+      }
+    });
+    setActive(closestIndex);
+  }
+
+  function scheduleDetection(){
+    if(ticking)return;
+    ticking=true;
+    window.requestAnimationFrame(detectActiveSlide);
+  }
+
+  function go(index,{history='push',behavior}={}){
+    const safeIndex=Math.min(slides.length-1,Math.max(0,index));
+    const slide=slides[safeIndex];
+    if(history==='push'&&slide.id&&window.location.hash!==`#${encodeURIComponent(slide.id)}`){
+      try{window.history.pushState(null,'',`#${encodeURIComponent(slide.id)}`)}catch(error){}
+    }
+    slide.scrollIntoView({
+      behavior:behavior|| (reduced?'auto':'smooth'),
+      block:'start'
+    });
+    setActive(safeIndex);
+  }
+
+  deck.addEventListener('scroll',scheduleDetection,{passive:true});
+  window.addEventListener('scroll',scheduleDetection,{passive:true});
+  window.addEventListener('resize',scheduleDetection,{passive:true});
+  window.addEventListener('hashchange',()=>{
+    const index=getSlideIndex(window.location.hash);
+    if(index>=0)go(index,{history:'none'});
+    else go(0,{history:'none'});
+  });
+  window.addEventListener('popstate',()=>{
+    const index=getSlideIndex(window.location.hash);
+    if(index>=0)go(index,{history:'none'});
+    else go(0,{history:'none'});
+  });
+
+  if(prev)prev.addEventListener('click',()=>go(active-1));
+  if(next)next.addEventListener('click',()=>go(active+1));
+
+  window.addEventListener('keydown',event=>{
+    if(event.defaultPrevented||event.metaKey||event.ctrlKey||event.altKey)return;
+    const target=event.target;
+    const isEditable=target instanceof HTMLElement&&(
+      target.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)
+    );
+    if(isEditable)return;
+
+    if(event.key===' '&&target instanceof HTMLElement&&target.closest('button,a'))return;
+    if(['ArrowDown','ArrowRight','PageDown',' '].includes(event.key)){
+      event.preventDefault();
+      go(active+1);
+    }else if(['ArrowUp','ArrowLeft','PageUp'].includes(event.key)){
+      event.preventDefault();
+      go(active-1);
+    }else if(event.key==='Home'){
+      event.preventDefault();
+      go(0);
+    }else if(event.key==='End'){
+      event.preventDefault();
+      go(slides.length-1);
+    }else if(event.key.toLowerCase()==='f'){
+      if(document.fullscreenElement){
+        document.exitFullscreen?.().catch(()=>{});
+      }else{
+        document.documentElement.requestFullscreen?.().catch(()=>{});
+      }
+    }
+  });
+
+  function onMotionPreferenceChange(event){
+    reduced=event.matches;
+    if(reduced){
+      document.querySelectorAll('.cnt').forEach(element=>{
+        if(element._raf)cancelAnimationFrame(element._raf);
+        const target=Number.parseFloat(element.dataset.to);
+        const decimals=Number.parseInt(element.dataset.dec||'0',10)||0;
+        if(Number.isFinite(target))element.textContent=(element.dataset.pre||'')+format(target,Math.min(6,Math.max(0,decimals)))+(element.dataset.suf||'');
+        element._raf=0;
+      });
+      stopLoop();
+    }else if(slides[active]?.id==='loop'){
+      startLoop();
+    }
+  }
+  if(motionQuery.addEventListener)motionQuery.addEventListener('change',onMotionPreferenceChange);
+
+  // Restore direct links such as #s5 without adding a new history entry.
+  const initialIndex=getSlideIndex(window.location.hash);
+  const initialSlide=slides[initialIndex>=0?initialIndex:0];
+  if(initialIndex>0){
+    deck.style.scrollBehavior='auto';
+    initialSlide.scrollIntoView({block:'start',behavior:'auto'});
+    deck.style.scrollBehavior='';
+  }
+  setActive(initialIndex>=0?initialIndex:0);
+})();
+</script>
+</body>
+</html>
